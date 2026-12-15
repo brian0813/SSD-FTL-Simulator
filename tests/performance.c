@@ -82,14 +82,17 @@ static int collect_result(const FTL *ftl, const FTLPerfStats *before, uint64_t i
     return 1;
 }
 
-int performance_run(const PerformanceConfig *config, PerformanceResult *result)
+int performance_run_with_interval(const PerformanceConfig *config, int check_interval, PerformanceResult *result, StaticWLDiagnostics *diagnostics)
 {
     if (config == NULL || result == NULL) {
         return 0;
     }
 
     if (config->update_count <= 0 ||
-        (config->enable_static_wl != 0 && config->enable_static_wl != 1)) {
+        (config->enable_static_wl != 0 && config->enable_static_wl != 1) ||
+        check_interval < 0 ||
+        (config->enable_static_wl == 0 && check_interval != 0) ||
+        (config->enable_static_wl == 1 && check_interval == 0)) {
         return 0;
     }
 
@@ -121,6 +124,9 @@ int performance_run(const PerformanceConfig *config, PerformanceResult *result)
     FTLPerfStats before = ftl.perf;
     uint64_t initial_erases = get_total_erases(&ftl);
 
+    StaticWLDiagnostics debug = {0};
+    uint64_t gap_sum = 0;
+
     for (int i = 0; i < config->update_count; i++) {
         int lpn = workload_next_lpn(&generator);
 
@@ -136,13 +142,32 @@ int performance_run(const PerformanceConfig *config, PerformanceResult *result)
 
         expected[lpn] = data;
 
-        if (config->enable_static_wl) {
+        if (check_interval > 0 && (i + 1) % check_interval == 0) {
+            debug.attempts++;
             FTLStatus status = ftl_wl_static_collect(&ftl);
 
-            if (status != FTL_OK &&
-                status != FTL_ERROR_NO_WL_CANDIDATE &&
-                status != FTL_ERROR_NO_FREE_PAGE) {
+            if (status == FTL_OK) {
+                debug.successes++;
+            } else if (status == FTL_ERROR_NO_WL_CANDIDATE) {
+                debug.no_candidate++;
+            } else if (status == FTL_ERROR_NO_FREE_PAGE) {
+                debug.no_free_page++;
+            } else {
                 return 0;
+            }
+        }
+
+        if (diagnostics != NULL) {
+            FTLWearStats wear = {0};
+
+            if (ftl_wl_get_stats(&ftl, &wear) != FTL_OK) {
+                return 0;
+            }
+
+            gap_sum += wear.wear_gap;
+
+            if (wear.wear_gap > debug.peak_wear_gap) {
+                debug.peak_wear_gap = wear.wear_gap;
             }
         }
 
@@ -157,7 +182,22 @@ int performance_run(const PerformanceConfig *config, PerformanceResult *result)
         return 0;
     }
 
+    if (diagnostics != NULL) {
+        debug.mean_wear_gap = (double)gap_sum / config->update_count;
+        *diagnostics = debug;
+    }
+
     *result = output;
 
     return 1;
+}
+
+int performance_run(const PerformanceConfig *config, PerformanceResult *result)
+{
+    if (config == NULL) {
+        return 0;
+    }
+
+    int check_interval = config->enable_static_wl == 1 ? 1 : 0;
+    return performance_run_with_interval(config, check_interval, result, NULL);
 }
