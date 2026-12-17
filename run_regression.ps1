@@ -191,6 +191,7 @@ try {
     )) -LinkFlags @("-lm")
 
     $unitTestLog = Join-Path $outputDir "main.log"
+    $expectedUnitTestCount = 77
 
     $unitTestCount = @(
         Get-Content $unitTestLog | Where-Object {
@@ -198,14 +199,25 @@ try {
         }
     ).Count
 
-    Assert-Condition ($unitTestCount -ge 61) "Missing unit tests: expected at least 61, found $unitTestCount"
+    Assert-Condition ($unitTestCount -eq $expectedUnitTestCount) "Unit test count mismatch: expected $expectedUnitTestCount, found $unitTestCount"
 
-    Write-Host "Unit tests passed: $unitTestCount"
+    Write-Host "Unit tests passed: $unitTestCount/$expectedUnitTestCount"
 
     # Stage 4: GC stress test
     Build-And-Run -Name "gc_stress" -Sources ($coreSources + @(
         "tests/gc_stress.c"
     )) -Optimization "-O2"
+
+    $stressLog = Join-Path $outputDir "gc_stress.log"
+    $stressContent = Get-Content $stressLog -Raw
+
+    Assert-Condition ($stressContent -match '(?m)^Successful updates:\s*1000000\s*$') "GC stress update count mismatch"
+
+    Assert-Condition ($stressContent -match '(?m)^No-free-page responses:\s*0\s*$') "GC stress encountered no-free-page responses"
+
+    Assert-Condition ($stressContent -match 'All LPN readbacks and PPN ownership checks passed\.') "GC stress integrity check missing"
+
+    Write-Host "GC stress validation: 1000000/1000000 updates PASS" -ForegroundColor Green
 
     # Stage 5: WL workload test
     Build-And-Run -Name "wl_workload" -Sources ($coreSources + @(

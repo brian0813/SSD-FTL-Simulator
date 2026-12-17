@@ -1,11 +1,33 @@
-# Compiled binaries
+# C compilation artifacts
 *.exe
-*.out
 *.o
 *.obj
+*.out
+/main
 
-# Debug files
-*.pdb
+# Build output
+/build/
 
-# IDE settings
-.vscode/
+# Regression test output
+/regression_output/
+
+# Debug and temporary files
+*.log
+*.tmp
+*.bak
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Python virtual environments
+.venv/
+venv/
+
+# VS Code temporary logs
+.vscode/*.log
+
+# Windows system files
+Thumbs.db
+Desktop.ini

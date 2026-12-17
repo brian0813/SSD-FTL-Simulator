@@ -1,0 +1,61 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug SSD FTL Simulator",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/main.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/build",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "gdb.exe",
+            "preLaunchTask": "Build SSD FTL Simulator"
+        },
+        {
+            "name": "Debug Performance Sweep",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/performance_sweep.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/build",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "gdb.exe",
+            "preLaunchTask": "Build Performance Sweep"
+        },
+        {
+            "name": "Debug Performance Comparison",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/performance_comparison.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/build",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "gdb.exe",
+            "preLaunchTask": "Build Performance Comparison"
+        },
+        {
+            "name": "Debug Static WL Optimization",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/static_wl_optimization.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/build",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "gdb.exe",
+            "preLaunchTask": "Build Static WL Optimization"
+        }
+    ]
+}
