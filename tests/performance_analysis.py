@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "results" / "stage6"
+OUTPUT = ROOT / "results" / "performance"
 CASE = ["workload_type", "active_lpn_count", "logical_occupancy_percent", "hot_lpn_count", "hot_write_percent", "seed"]
 MODE = "static_wl_enabled"
 METRICS = ["host_writes", "nand_programs", "gc_cycles", "wl_cycles", "gc_migrations", "wl_migrations", "total_erases", "write_amplification", "wear_gap", "average_erase_count", "erase_stddev", "block_0_erases", "block_1_erases", "block_2_erases"]
