@@ -1,6 +1,6 @@
 # SSD FTL Simulator | Performance results and limitations
 
-[繁體中文](performance_results_zh-TW.md) · [Interval data](../results/stage7/interval_summary.csv) · [Occupancy data](../results/stage7/occupancy_summary.csv)
+[繁體中文](performance_results_zh-TW.md) · [Interval data](../results/report_data/interval_summary.csv) · [Occupancy data](../results/report_data/occupancy_summary.csv)
 
 **Checking static wear leveling (WL) every four host updates gave the smallest average final wear gap in this grid.** Compared with garbage collection (GC) alone, the gap fell from 35.83 to 27.80 erases (−22.42%). Write amplification (WA) rose from 2.0345 to 2.0410 (+0.32%). At full logical occupancy, the gap barely changed. Checking after every write gave the lowest average gap over time.
 
@@ -21,7 +21,7 @@ Each occupancy has 16 configurations. One is sequential, three are uniform rando
 
 ## 1. More active pages leave more data to copy
 
-![GC-only write amplification by logical occupancy and workload](../results/stage7/wa_by_occupancy.png)
+![GC-only write amplification by logical occupancy and workload](../results/report_data/wa_by_occupancy.png)
 
 | Occupancy | Sequential WA | Uniform WA | Hot/cold WA | All 16 runs | Mean GC page migrations |
 |---:|---:|---:|---:|---:|---:|
@@ -36,7 +36,7 @@ At 50% occupancy, the sequential run reclaimed blocks without copying valid page
 
 ## 2. Static WL depends on available space
 
-![Mean final wear gap with static WL off and checked after every write](../results/stage7/wear_gap_by_occupancy.png)
+![Mean final wear gap with static WL off and checked after every write](../results/report_data/wear_gap_by_occupancy.png)
 
 The baseline keeps the GC policy in place and disables explicit static WL. The enabled comparison checks after every write. A check can complete a collection, find no eligible victim or lack enough free pages for migration.
 
@@ -57,7 +57,7 @@ Hot-write skew also matters. At full occupancy, increasing the hot-write probabi
 
 ## 3. Choosing a check interval
 
-![Final wear gap, time-averaged wear gap and WA across five check intervals](../results/stage7/wl_interval_tradeoff.png)
+![Final wear gap, time-averaged wear gap and WA across five check intervals](../results/report_data/wl_interval_tradeoff.png)
 
 Each row averages 64 runs. Check and completion counts are totals. A setting of 64 schedules 18 checks per run because the last 48 updates do not complete another interval.
 
@@ -88,11 +88,11 @@ The Windows/MinGW regression on 2026-12-17 reported 6/6 targets, 77/77 unit test
 
 | File | Rows | Origin |
 |---|---:|---|
-| [Static WL interval sweep](../results/stage7/static_wl_optimization.csv) | 320 | Saved experiment output, 64 configurations × 5 intervals. Source for all charts. |
-| [GC sweep](../results/stage7/performance_sweep.csv) | 64 | Reconstructed from the GC columns of the saved paired results. |
-| [Policy comparison](../results/stage7/performance_comparison.csv) | 128 | Reconstructed from both modes of the saved paired results in benchmark order. |
-| [Interval summary](../results/stage7/interval_summary.csv) | 5 | One row per interval, with averages, totals and paired outcomes. |
-| [Occupancy summary](../results/stage7/occupancy_summary.csv) | 20 | One row per occupancy and interval. |
+| [Static WL interval sweep](../results/report_data/static_wl_optimization.csv) | 320 | Saved experiment output, 64 configurations × 5 intervals. Source for all charts. |
+| [GC sweep](../results/report_data/performance_sweep.csv) | 64 | Reconstructed from the GC columns of the saved paired results. |
+| [Policy comparison](../results/report_data/performance_comparison.csv) | 128 | Reconstructed from both modes of the saved paired results in benchmark order. |
+| [Interval summary](../results/report_data/interval_summary.csv) | 5 | One row per interval, with averages, totals and paired outcomes. |
+| [Occupancy summary](../results/report_data/occupancy_summary.csv) | 20 | One row per occupancy and interval. |
 
 All shared counters and metrics matched between the paired results and intervals 0 and 1. Checks covered case uniqueness, program and erase accounting, block totals, wear gaps, dispersion and WL outcomes. The original December 17 CSV bytes were unavailable for direct hash comparison. To confirm byte identity, run the following from the repository root with the original regression folder available, before Git line-ending conversion.
 
@@ -101,7 +101,7 @@ $run = '.\regression_output\20261217_091440_555'
 $files = 'performance_sweep.csv', 'performance_comparison.csv', 'static_wl_optimization.csv'
 foreach ($name in $files) {
     $original = (Get-FileHash -LiteralPath (Join-Path $run $name) -Algorithm SHA256 -ErrorAction Stop).Hash
-    $report = (Get-FileHash -LiteralPath (Join-Path '.\results\stage7' $name) -Algorithm SHA256 -ErrorAction Stop).Hash
+    $report = (Get-FileHash -LiteralPath (Join-Path '.\results\report_data' $name) -Algorithm SHA256 -ErrorAction Stop).Hash
     if ($original -ne $report) { throw "SHA256 mismatch for $name" }
     Write-Host "MATCH  $name"
 }

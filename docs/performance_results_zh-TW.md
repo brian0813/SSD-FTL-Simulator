@@ -1,6 +1,6 @@
 # SSD FTL Simulator｜效能結果與限制
 
-[English](performance_results.md) · [各檢查間隔統計](../results/stage7/interval_summary.csv) · [各使用率統計](../results/stage7/occupancy_summary.csv)
+[English](performance_results.md) · [各檢查間隔統計](../results/report_data/interval_summary.csv) · [各使用率統計](../results/report_data/occupancy_summary.csv)
 
 **在這 64 組設定中，每 4 次主機寫入檢查一次靜態磨耗平衡（Static WL），平均期末磨耗差距最小。** 和只使用垃圾回收（GC）相比，平均期末 Wear Gap 從 35.83 降至 27.80，減少 22.42%。寫入放大率（WA）從 2.0345 升至 2.0410，增加 0.32%。若關心整段測試的磨耗差距，則每次寫入都檢查的平均值和峰值較低。
 
@@ -29,7 +29,7 @@
 
 ## 1. 使用率升高，回收時要搬多少資料？
 
-![三類工作負載在不同使用率下的 GC Only 寫入放大率](../results/stage7/wa_by_occupancy.png)
+![三類工作負載在不同使用率下的 GC Only 寫入放大率](../results/report_data/wa_by_occupancy.png)
 
 | 使用率 | 循序 WA | 隨機 WA | 冷熱 WA | 全部 16 組平均 WA | 平均 GC 搬移頁數 |
 |---:|---:|---:|---:|---:|---:|
@@ -46,7 +46,7 @@
 
 ## 2. 開啟 Static WL 後，哪些情況有改善？
 
-![GC Only 與每次寫入檢查 Static WL 的平均期末磨耗差距](../results/stage7/wear_gap_by_occupancy.png)
+![GC Only 與每次寫入檢查 Static WL 的平均期末磨耗差距](../results/report_data/wear_gap_by_occupancy.png)
 
 兩種策略都保留原本的 GC。這裡比較關閉額外的 Static WL，以及每次寫入後都嘗試執行 Static WL。一次檢查可能成功回收，也可能找不到候選 Block，或缺少搬移資料所需的空白頁面。
 
@@ -67,7 +67,7 @@
 
 ## 3. Static WL 應該多久檢查一次？
 
-![五種檢查間隔的平均期末差距、全程平均差距與寫入放大率](../results/stage7/wl_interval_tradeoff.png)
+![五種檢查間隔的平均期末差距、全程平均差距與寫入放大率](../results/report_data/wl_interval_tradeoff.png)
 
 每列有 64 組。最後兩欄為總次數，其餘指標取各組平均。間隔 64 時，每組執行 18 次檢查，最後剩餘的 48 次更新未達下一次檢查時點。
 
@@ -96,11 +96,11 @@
 
 | 檔案 | 筆數 | 用途 |
 |---|---:|---|
-| [Static WL 間隔實驗](../results/stage7/static_wl_optimization.csv) | 320 | 已保存的實驗輸出，64 組 × 5 種間隔，為本文圖表資料來源。 |
-| [GC 掃描](../results/stage7/performance_sweep.csv) | 64 | 從已保存的配對結果取出 GC 欄位，依輸出格式重建。 |
-| [策略比較](../results/stage7/performance_comparison.csv) | 128 | 從配對結果還原兩種模式，依測試程式順序重建。 |
-| [間隔彙總](../results/stage7/interval_summary.csv) | 5 | 各間隔平均值、總次數及相對 GC Only 的配對結果。 |
-| [使用率彙總](../results/stage7/occupancy_summary.csv) | 20 | 四種使用率各搭配五種間隔。 |
+| [Static WL 間隔實驗](../results/report_data/static_wl_optimization.csv) | 320 | 已保存的實驗輸出，64 組 × 5 種間隔，為本文圖表資料來源。 |
+| [GC 掃描](../results/report_data/performance_sweep.csv) | 64 | 從已保存的配對結果取出 GC 欄位，依輸出格式重建。 |
+| [策略比較](../results/report_data/performance_comparison.csv) | 128 | 從配對結果還原兩種模式，依測試程式順序重建。 |
+| [間隔彙總](../results/report_data/interval_summary.csv) | 5 | 各間隔平均值、總次數及相對 GC Only 的配對結果。 |
+| [使用率彙總](../results/report_data/occupancy_summary.csv) | 20 | 四種使用率各搭配五種間隔。 |
 
 上述三份實驗 CSV 有重複設定，512 是輸出總筆數。已核對間隔 0、1 與策略配對表的共通欄位，並檢查設定唯一性、寫入量、抹除次數、磨耗差距、標準差及 WL 檢查結果。尚未直接取得 12/17 回歸目錄的原始 CSV，因此無法在此確認三個檔案的 SHA-256 是否相同。
 
@@ -111,7 +111,7 @@ $run = '.\regression_output\20261217_091440_555'
 $files = 'performance_sweep.csv', 'performance_comparison.csv', 'static_wl_optimization.csv'
 foreach ($name in $files) {
     $original = (Get-FileHash -LiteralPath (Join-Path $run $name) -Algorithm SHA256 -ErrorAction Stop).Hash
-    $report = (Get-FileHash -LiteralPath (Join-Path '.\results\stage7' $name) -Algorithm SHA256 -ErrorAction Stop).Hash
+    $report = (Get-FileHash -LiteralPath (Join-Path '.\results\report_data' $name) -Algorithm SHA256 -ErrorAction Stop).Hash
     if ($original -ne $report) { throw "SHA256 mismatch for $name" }
     Write-Host "MATCH  $name"
 }
